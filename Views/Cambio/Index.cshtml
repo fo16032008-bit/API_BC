@@ -1,0 +1,76 @@
+﻿@model decimal?  // Recebe a cotação do Controller
+
+@{
+    ViewData["Title"] = "Conversor USD/BRL";
+}
+
+<div class="container mt-4">
+    <h2>💱 Conversor Dólar → Real</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+
+                    <!-- Cotação Atual -->
+                    <div class="mb-3">
+                        <label class="form-label">Cotação do dia</label>
+                        <div class="alert alert-success">
+                            @if (Model.HasValue)
+                            {
+                                <strong id="cotacaoAtual">R$ @Model.Value.ToString("F4")</strong>
+                            }
+                            else
+                            {
+                                <strong id="cotacaoAtual">Erro ao carregar</strong>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Input Valor -->
+                    <div class="mb-3">
+                        <label class="form-label">Valor em Dólar (USD)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">US$</span>
+                            <input type="number" id="valorDolar" class="form-control"
+                                   placeholder="0.00" step="0.01" oninput="converter()">
+                        </div>
+                    </div>
+
+                    <!-- Resultado -->
+                    <div class="mb-3">
+                        <label class="form-label">Valor em Real (BRL)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" id="valorReal" class="form-control"
+                                   readonly placeholder="0,00">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Cotação vinda do servidor (Razor)
+        var cotacaoDia = @(Model.HasValue? Model.Value.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) : "0");
+
+        function converter() {
+            var valorDolar = parseFloat(document.getElementById('valorDolar').value);
+
+            if (isNaN(valorDolar) || valorDolar <= 0) {
+                document.getElementById('valorReal').value = '';
+                return;
+            }
+
+            var resultado = valorDolar * cotacaoDia;
+            document.getElementById('valorReal').value = resultado.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    </script>
+}
